@@ -1,0 +1,6 @@
+# Every change needs platform + security sign-off. Replace with your GitHub teams.
+*                                   @your-org/cloud-platform @your-org/cloud-security
+/landing-zone/stages/1-org/         @your-org/cloud-security
+/landing-zone/stages/2-security/    @your-org/cloud-security
+/landing-zone/stages/3-networks/    @your-org/cloud-network
+/workload-modules/                  @your-org/cloud-platform
