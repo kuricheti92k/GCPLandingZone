@@ -4,10 +4,12 @@ repos:
     hooks:
       - id: terraform_fmt
       - id: terraform_validate
+        exclude: (^|/)live/
       - id: terraform_tflint
       - id: terraform_checkov
         args: ["--args=--quiet --skip-check CKV_TF_1"]
       - id: terraform_docs
+      - id: terragrunt_fmt
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.21.2
     hooks:
