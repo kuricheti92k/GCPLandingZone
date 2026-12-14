@@ -3,4 +3,5 @@
 /landing-zone/stages/1-org/         @your-org/cloud-security
 /landing-zone/stages/2-security/    @your-org/cloud-security
 /landing-zone/stages/3-networks/    @your-org/cloud-network
+/landing-zone/live/                 @your-org/cloud-platform @your-org/cloud-security
 /workload-modules/                  @your-org/cloud-platform
