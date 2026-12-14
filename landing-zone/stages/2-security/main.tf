@@ -1,5 +1,5 @@
 locals {
-  groups = local.bootstrap.groups
+  groups = var.groups
 
   # One key per data service, so a compromise or revocation is contained.
   # Workload modules grant their own service agents access to these keys.
@@ -23,7 +23,7 @@ module "kms" {
   source   = "../../modules/kms"
   for_each = toset(var.kms_regions)
 
-  project_id     = local.org.security_project_id
+  project_id     = var.security_project_id
   keyring_name   = "kr-bank-${each.key}"
   location       = each.key
   keys           = local.service_keys
@@ -37,7 +37,7 @@ module "kms" {
 module "vpc_sc" {
   source = "../../modules/vpc-service-controls"
 
-  org_id           = local.bootstrap.org_id
+  org_id           = var.org_id
   access_policy_id = var.access_policy_id
   perimeter_name   = "sp_regulated"
   dry_run          = var.vpc_sc_dry_run
@@ -46,7 +46,7 @@ module "vpc_sc" {
   access_levels = merge(
     {
       al_ci_identities = {
-        members = [for sa in values(local.bootstrap.terraform_service_accounts) : "serviceAccount:${sa}"]
+        members = [for sa in values(var.terraform_service_accounts) : "serviceAccount:${sa}"]
       }
     },
     length(var.corp_egress_ip_ranges) == 0 ? {} : {

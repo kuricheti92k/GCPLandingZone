@@ -1,5 +1,22 @@
-variable "state_bucket" {
-  description = "Terraform state bucket created by 0-bootstrap."
+# --- Inputs from landing-zone/live/common.hcl (via root.hcl) ---------------
+variable "org_id" {
+  description = "Organization ID."
+  type        = string
+}
+
+variable "groups" {
+  description = "Cloud Identity group emails (security_admins is used here)."
+  type        = map(string)
+}
+
+# --- Inputs from dependencies ----------------------------------------------
+variable "terraform_service_accounts" {
+  description = "Stage => Terraform service account email (0-bootstrap output)."
+  type        = map(string)
+}
+
+variable "security_project_id" {
+  description = "Central security / KMS project (1-org output)."
   type        = string
 }
 

@@ -1,6 +1,23 @@
-variable "state_bucket" {
-  description = "Terraform state bucket created by 0-bootstrap."
+# --- Inputs from landing-zone/live/common.hcl (via root.hcl) ---------------
+variable "org_id" {
+  description = "Organization ID."
   type        = string
+}
+
+variable "billing_account" {
+  description = "Billing account ID."
+  type        = string
+}
+
+variable "groups" {
+  description = "Cloud Identity group emails (platform_admins is used here)."
+  type        = map(string)
+}
+
+# --- Inputs from dependency "org" ------------------------------------------
+variable "folder_ids" {
+  description = "Folder key => folders/NNN (1-org output)."
+  type        = map(string)
 }
 
 variable "cost_center" {

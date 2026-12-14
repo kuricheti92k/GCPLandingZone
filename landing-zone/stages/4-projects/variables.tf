@@ -1,6 +1,28 @@
-variable "state_bucket" {
-  description = "Terraform state bucket created by 0-bootstrap."
+# --- Inputs from landing-zone/live/common.hcl (via root.hcl) ---------------
+variable "billing_account" {
+  description = "Billing account ID."
   type        = string
+}
+
+# --- Inputs from dependencies ----------------------------------------------
+variable "folder_ids" {
+  description = "Folder key => folders/NNN (1-org output)."
+  type        = map(string)
+}
+
+variable "host_project_ids" {
+  description = "Network tier => Shared VPC host project ID (3-networks output)."
+  type        = map(string)
+}
+
+variable "perimeter_name" {
+  description = "VPC-SC perimeter resource name (2-security output)."
+  type        = string
+}
+
+variable "vpc_sc_dry_run" {
+  description = "Whether the perimeter is in dry-run (2-security output)."
+  type        = bool
 }
 
 variable "projects" {

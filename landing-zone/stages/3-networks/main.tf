@@ -9,10 +9,10 @@ locals {
 
   # Workload folders that inherit the org-wide firewall guardrails.
   firewall_targets = [
-    local.org.folder_ids["production"],
-    local.org.folder_ids["nonproduction"],
-    local.org.folder_ids["development"],
-    local.org.folder_ids["network"],
+    var.folder_ids["production"],
+    var.folder_ids["nonproduction"],
+    var.folder_ids["development"],
+    var.folder_ids["network"],
   ]
 }
 
@@ -25,15 +25,15 @@ module "host_project" {
 
   prefix              = "prj-net"
   name                = "${each.key}-host"
-  folder_id           = local.org.folder_ids["network"]
-  billing_account     = local.bootstrap.billing_account
+  folder_id           = var.folder_ids["network"]
+  billing_account     = var.billing_account
   environment         = "network"
   data_classification = "confidential"
   cost_center         = var.cost_center
   activate_apis       = local.host_apis
 
   iam = {
-    "roles/compute.networkViewer" = ["group:${local.bootstrap.groups.platform_admins}"]
+    "roles/compute.networkViewer" = ["group:${var.groups.platform_admins}"]
   }
 }
 
@@ -57,7 +57,7 @@ module "shared_vpc" {
 module "org_firewall" {
   source = "../../modules/hierarchical-firewall"
 
-  parent             = "organizations/${local.bootstrap.org_id}"
+  parent             = "organizations/${var.org_id}"
   name               = "fwp-bank-baseline"
   attachment_targets = local.firewall_targets
 

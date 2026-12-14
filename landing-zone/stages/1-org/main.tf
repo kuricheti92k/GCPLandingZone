@@ -1,10 +1,10 @@
 locals {
-  org_id          = local.bootstrap.org_id
+  org_id          = var.org_id
   org_parent      = "organizations/${local.org_id}"
-  billing_account = local.bootstrap.billing_account
-  groups          = local.bootstrap.groups
-  region          = local.bootstrap.default_region
-  tf_sa           = local.bootstrap.terraform_service_accounts
+  billing_account = var.billing_account
+  groups          = var.groups
+  region          = var.default_region
+  tf_sa           = var.terraform_service_accounts
 }
 
 # ---------------------------------------------------------------------------

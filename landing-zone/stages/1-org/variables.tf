@@ -1,6 +1,36 @@
-variable "state_bucket" {
-  description = "Terraform state bucket created by 0-bootstrap."
+# --- Inputs from landing-zone/live/common.hcl (via root.hcl) ---------------
+variable "org_id" {
+  description = "Organization ID."
   type        = string
+}
+
+variable "billing_account" {
+  description = "Billing account ID."
+  type        = string
+}
+
+variable "default_region" {
+  description = "Primary region."
+  type        = string
+}
+
+variable "groups" {
+  description = "Cloud Identity group emails."
+  type = object({
+    org_admins      = string
+    billing_admins  = string
+    security_admins = string
+    network_admins  = string
+    platform_admins = string
+    auditors        = string
+    break_glass     = string
+  })
+}
+
+# --- Inputs from dependency "bootstrap" ------------------------------------
+variable "terraform_service_accounts" {
+  description = "Stage => Terraform service account email (0-bootstrap output)."
+  type        = map(string)
 }
 
 variable "business_unit_folders" {
