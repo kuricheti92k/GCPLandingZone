@@ -1,4 +1,4 @@
-name: terraform-ci
+name: terraform-terragrunt-ci
 
 on:
   pull_request:
@@ -11,23 +11,27 @@ permissions:
   pull-requests: write
   id-token: write # for Workload Identity Federation in plan/apply jobs
 
+env:
+  TF_VERSION: 1.9.8
+  TG_VERSION: 0.81.0
+
 jobs:
-  static-checks:
+  terraform-static-checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.9.8
+          terraform_version: ${{ env.TF_VERSION }}
 
       - name: terraform fmt
         run: terraform fmt -check -recursive -diff
 
-      - name: terraform validate (every root and module)
+      - name: terraform validate (every module and stage)
         run: |
           set -euo pipefail
-          for dir in $(find . -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | sort -u); do
+          for dir in $(find . -name '*.tf' -not -path '*/.terraform/*' -not -path '*/.terragrunt-cache/*' -exec dirname {} \; | sort -u); do
             echo "::group::validate $dir"
             terraform -chdir="$dir" init -backend=false -input=false >/dev/null
             terraform -chdir="$dir" validate
@@ -49,9 +53,36 @@ jobs:
           soft_fail: false
           skip_check: CKV_TF_1 # module pinning by commit hash — handled by internal registry
 
+  terragrunt-static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Terragrunt
+        run: |
+          set -euo pipefail
+          base="https://github.com/gruntwork-io/terragrunt/releases/download/v${TG_VERSION}"
+          curl -fsSL -o terragrunt "${base}/terragrunt_linux_amd64"
+          curl -fsSL -o SHA256SUMS "${base}/SHA256SUMS"
+          grep ' terragrunt_linux_amd64$' SHA256SUMS | sed 's/terragrunt_linux_amd64/terragrunt/' | sha256sum -c -
+          chmod +x terragrunt && sudo mv terragrunt /usr/local/bin/
+          terragrunt --version
+
+      - name: terragrunt hcl fmt
+        run: terragrunt hcl fmt --check --diff
+
+      - name: terragrunt hcl validate (syntax only, no cloud access)
+        run: |
+          set -euo pipefail
+          for live in $(find . -type d -name live -not -path '*/.terragrunt-cache/*'); do
+            echo "::group::$live"
+            (cd "$live" && terragrunt hcl validate)
+            echo "::endgroup::"
+          done
+
   # Plan job template — enable once 0-bootstrap outputs (WIF provider + CI SA) exist.
   # plan:
-  #   needs: static-checks
+  #   needs: [terraform-static-checks, terragrunt-static-checks]
   #   runs-on: ubuntu-latest
   #   steps:
   #     - uses: actions/checkout@v4
@@ -60,4 +91,8 @@ jobs:
   #         workload_identity_provider: ${{ vars.WIF_PROVIDER }}
   #         service_account: ${{ vars.CI_SERVICE_ACCOUNT }}
   #     - uses: hashicorp/setup-terraform@v3
-  #     - run: terraform -chdir=landing-zone/stages/1-org init && terraform -chdir=landing-zone/stages/1-org plan
+  #       with:
+  #         terraform_version: ${{ env.TF_VERSION }}
+  #         terraform_wrapper: false
+  #     - run: (install terragrunt as above)
+  #     - run: cd landing-zone/live && terragrunt run --all plan --queue-exclude-dir 0-bootstrap
