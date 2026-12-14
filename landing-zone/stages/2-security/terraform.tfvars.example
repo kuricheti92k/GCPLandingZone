@@ -1,0 +1,4 @@
+state_bucket          = "prj-b-seed-xxxx-tfstate"
+kms_regions           = ["asia-south1", "asia-south2"]
+vpc_sc_dry_run        = true
+corp_egress_ip_ranges = ["203.0.113.0/28"]

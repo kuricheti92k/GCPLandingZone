@@ -1,0 +1,51 @@
+state_bucket = "prj-b-seed-xxxx-tfstate"
+
+projects = {
+  core_banking_prod = {
+    name                = "cbs-app"
+    environment         = "production"
+    folder              = "production/core-banking"
+    business_unit       = "core-banking"
+    cost_center         = "cc-cbs-001"
+    data_classification = "restricted-pci"
+    budget_amount       = 500000
+    apis = [
+      "container.googleapis.com",
+      "sqladmin.googleapis.com",
+      "secretmanager.googleapis.com",
+      "cloudkms.googleapis.com",
+      "artifactregistry.googleapis.com",
+      "monitoring.googleapis.com",
+      "logging.googleapis.com",
+    ]
+    iam = {
+      "roles/container.viewer" = ["group:cbs-app-team@bank.example.com"]
+    }
+    subnets = [
+      { region = "asia-south1", name = "sn-prod-app-as1" },
+      { region = "asia-south1", name = "sn-prod-data-as1" },
+    ]
+  }
+
+  payments_prod = {
+    name                = "payments-app"
+    environment         = "production"
+    folder              = "production/payments"
+    business_unit       = "payments"
+    cost_center         = "cc-pay-001"
+    data_classification = "restricted-pci"
+    apis                = ["run.googleapis.com", "pubsub.googleapis.com", "cloudkms.googleapis.com"]
+    subnets             = [{ region = "asia-south1", name = "sn-prod-app-as1" }]
+  }
+
+  core_banking_uat = {
+    name                = "cbs-uat"
+    environment         = "nonproduction"
+    folder              = "nonproduction/core-banking"
+    business_unit       = "core-banking"
+    cost_center         = "cc-cbs-001"
+    data_classification = "confidential" # masked / synthetic data only
+    apis                = ["container.googleapis.com", "sqladmin.googleapis.com"]
+    subnets             = [{ region = "asia-south1", name = "sn-nonprod-app-as1" }]
+  }
+}

@@ -1,0 +1,11 @@
+state_bucket            = "prj-b-seed-xxxx-tfstate"
+allowed_customer_ids    = ["is:C0abc1234"]
+allowed_contact_domains = ["@bank.example.com"]
+log_retention_days      = 400
+lock_log_bucket         = false
+platform_budget_amount  = 200000
+
+essential_contacts = {
+  "cloud-security@bank.example.com" = ["SECURITY", "TECHNICAL", "LEGAL", "SUSPENSION"]
+  "cloud-billing@bank.example.com"  = ["BILLING"]
+}

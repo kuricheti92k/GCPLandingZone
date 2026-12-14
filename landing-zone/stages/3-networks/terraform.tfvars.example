@@ -1,0 +1,4 @@
+state_bucket         = "prj-b-seed-xxxx-tfstate"
+deny_internet_egress = true
+
+# Override `networks` here to change CIDRs / regions; defaults live in variables.tf.
