@@ -26,14 +26,34 @@ created by the landing zone (`landing-zone` branch, stage `4-projects`).
   host project for GKE.
 * Provider `google-beta` is required for service identity creation.
 
+## Layout
+
+```
+workload-modules/
+├── modules/                         # Terraform modules
+├── examples/core-banking-app/       # Terraform root module composing them (no backend/provider)
+└── live/                            # Terragrunt
+    ├── common.hcl                   # state bucket, seed project, regions, security project
+    ├── root.hcl                     # GCS remote_state, google + google-beta providers, KMS key IDs
+    └── prod/
+        ├── env.hcl                  # deployer SA, host project, network
+        └── core-banking-app/terragrunt.hcl
+```
+
 ## Usage
 
 ```bash
-cd workload-modules/examples/core-banking-app
-cp terraform.tfvars.example terraform.tfvars   # edit
-terraform init -backend-config="bucket=<state_bucket>"
-terraform plan
+# Fill landing-zone outputs into live/common.hcl, live/prod/env.hcl and the unit inputs.
+cd workload-modules/live/prod/core-banking-app
+terragrunt plan
+terragrunt apply
+
+# All apps in an environment
+cd workload-modules/live/prod && terragrunt run --all plan
 ```
+
+To add an app, create `live/<env>/<app>/terragrunt.hcl` pointing `terraform.source`
+at its root module; state lands under `workloads/<env>/<app>` automatically.
 
 ## Notes
 

@@ -42,11 +42,6 @@ variable "app_name" {
   default     = "cbs"
 }
 
-variable "deployer_service_account" {
-  description = "Service account the pipeline impersonates for this app."
-  type        = string
-}
-
 variable "ci_service_account" {
   description = "CI service account allowed to push images."
   type        = string
